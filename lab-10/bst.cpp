@@ -3,10 +3,7 @@
 #include <algorithm>
 #include <utility>
 
-BST::~BST()
-{
-    destroy(root_);
-}
+BST::~BST() { destroy(root_); }
 
 BST::BST(BST &&other) noexcept : root_(other.root_), nodeCount_(other.nodeCount_)
 {
@@ -71,10 +68,7 @@ int BST::heightLevels() const
     return heightEdges(root_) + 1; // Empty tree (-1 edges) becomes 0 levels.
 }
 
-int BST::heightEdges() const
-{
-    return heightEdges(root_);
-}
+int BST::heightEdges() const { return heightEdges(root_); }
 
 int BST::heightEdges(const Node *node)
 {
