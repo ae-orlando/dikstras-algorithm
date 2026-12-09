@@ -1,3 +1,5 @@
+#pragma once
+
 #include <cstddef>
 #include <iostream>
 #include <stdexcept>
@@ -6,10 +8,10 @@
 const int INF = 1e9; // The infinity value.
 
 /*
- * @brief Represents the nodes stored in our priority queu.
+ * @brief Represents the nodes stored in our priority queue.
  *
- * @param ::distacne:: -> The edge weingt.
- *        ::vetex:: -> Destination vetex.
+ * @param ::distance:: -> Tentaive shortest distance form the source.
+ *        ::vertex:: -> Vertex associated with that distance
  */
 struct Node {
     int distance;
@@ -17,7 +19,7 @@ struct Node {
 };
 
 /*
- * @brief A binary mim-heap priority queue for Dijkstra's algorithm.
+ * @brief A binary min-heap priority queue for Dijkstra's algorithm.
  *
  * Keeps the node with shortest tentative distance at root.
  * Has function that extracts the node at root when needed.
@@ -27,7 +29,7 @@ struct MinHeap {
 
     bool isEmpty() const { return heap.empty(); }
 
-    // Swtiches positions of nodes a and b in the heap.
+    // Switches positions of nodes a and b in the heap.
     void swapNodes(Node &a, Node &b)
     {
         Node tmp = a;
@@ -36,7 +38,7 @@ struct MinHeap {
         b = tmp;
     }
 
-    // Compares parent with each child, moving the child up acordingly
+    // Compares parent with each child, moving the child up accordingly
     void shiftUp()
     {
         size_t i = (heap.size() - 1);
@@ -48,7 +50,7 @@ struct MinHeap {
         }
     }
 
-    // compares parent with child and moves parent down acordingly.
+    // Compares parent with child and moves parent down accordingly.
     void shiftDown()
     {
         size_t i = 0;
@@ -56,7 +58,7 @@ struct MinHeap {
         while (true) {
             size_t left = ((2 * i) + 1);
             size_t right = ((2 * i) + 2);
-            size_t smallest = i; // We initally assume that the parent is the smallest distance.
+            size_t smallest = i; // We initially assume that the parent is the smallest distance.
 
             if (left < heap.size() && heap[left].distance < heap[smallest].distance)
                 smallest = left;
@@ -70,7 +72,7 @@ struct MinHeap {
         }
     }
 
-    // inserts a new vetex into the heap and maintains the
+    // Inserts a new vertex into the heap and restores the heap invariant.
     void insertNode(Node newNode)
     {
         heap.push_back(newNode);
@@ -83,8 +85,7 @@ struct MinHeap {
         if (heap.empty()) {
             throw std::out_of_range("Cannot extract from empty heap");
         }
-        Node min;
-        min = heap[0];
+        Node min = heap[0];
         heap[0] = heap.back();
         heap.pop_back();
 
