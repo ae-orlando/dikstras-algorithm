@@ -5,13 +5,14 @@
 #include <stdexcept>
 #include <vector>
 
-const int INF = 1e9; // The infinity value.
+/// Value used to represent an unreachable vertex (practical infinity).
+inline constexpr int INF = 1'000'000'000;
 
 /*
- * @brief Represents the nodes stored in our priority queue.
+ * @brief A single entry stored in the priority queue.
  *
- * @param ::distance:: -> Tentaive shortest distance form the source.
- *        ::vertex:: -> Vertex associated with that distance
+ * @field distance -> Tentative shortest distance from the source.
+ * @field vertex   -> Vertex associated with that distance ('A', 'B', ...).
  */
 struct Node {
     int distance;
@@ -21,13 +22,27 @@ struct Node {
 /*
  * @brief A binary min-heap priority queue for Dijkstra's algorithm.
  *
- * Keeps the node with shortest tentative distance at root.
- * Has function that extracts the node at root when needed.
+ * Keeps the entry with the smallest tentative distance at the root.
+ * Duplicate entries are allowed (lazy deletion): when a shorter path is
+ * found a new entry is pushed, and outdated entries are skipped when the
+ * algorithm extracts them. The counters below are only used by the
+ * challenge benchmark, they do not affect the algorithm.
  */
 struct MinHeap {
     std::vector<Node> heap;
+    long long comparisons = 0;
+    long long swaps = 0;
 
     bool isEmpty() const { return heap.empty(); }
+    std::size_t size() const { return heap.size(); }
+
+    // Empties the heap and resets the benchmark counters.
+    void clear()
+    {
+        heap.clear();
+        comparisons = 0;
+        swaps = 0;
+    }
 
     // Switches positions of nodes a and b in the heap.
     void swapNodes(Node &a, Node &b)
@@ -36,34 +51,48 @@ struct MinHeap {
 
         a = b;
         b = tmp;
+        swaps++;
     }
 
-    // Compares parent with each child, moving the child up accordingly
+    // Compares the new node with its parent, moving it up while smaller.
     void shiftUp()
     {
-        size_t i = (heap.size() - 1);
+        std::size_t i = heap.size() - 1;
 
-        while (i > 0 && heap[((i - 1) / 2)].distance > heap[i].distance) {
-            swapNodes(heap[((i - 1) / 2)], heap[i]);
+        while (i > 0) {
+            std::size_t parent = (i - 1) / 2;
 
-            i = ((i - 1) / 2);
+            comparisons++;
+            if (heap[parent].distance <= heap[i].distance)
+                break;
+
+            swapNodes(heap[parent], heap[i]);
+            i = parent;
         }
     }
 
-    // Compares parent with child and moves parent down accordingly.
+    // Compares the root with its children and moves it down while larger.
     void shiftDown()
     {
-        size_t i = 0;
+        std::size_t i = 0;
 
         while (true) {
-            size_t left = ((2 * i) + 1);
-            size_t right = ((2 * i) + 2);
-            size_t smallest = i; // We initially assume that the parent is the smallest distance.
+            std::size_t left = (2 * i) + 1;
+            std::size_t right = (2 * i) + 2;
+            std::size_t smallest = i; // Assume the parent is the smallest.
 
-            if (left < heap.size() && heap[left].distance < heap[smallest].distance)
-                smallest = left;
-            if (right < heap.size() && heap[right].distance < heap[smallest].distance)
-                smallest = right;
+            if (left < heap.size()) {
+                comparisons++;
+                if (heap[left].distance < heap[smallest].distance)
+                    smallest = left;
+            }
+
+            if (right < heap.size()) {
+                comparisons++;
+                if (heap[right].distance < heap[smallest].distance)
+                    smallest = right;
+            }
+
             if (smallest == i)
                 break;
 
@@ -72,20 +101,21 @@ struct MinHeap {
         }
     }
 
-    // Inserts a new vertex into the heap and restores the heap invariant.
+    // Inserts a new entry and restores the heap invariant.
     void insertNode(Node newNode)
     {
         heap.push_back(newNode);
         shiftUp();
     }
 
-    // Removes the node at the root and returns it.
+    // Removes and returns the entry with the smallest distance.
     Node extractMin()
     {
-        if (heap.empty()) {
-            throw std::out_of_range("Cannot extract from empty heap");
-        }
+        if (heap.empty())
+            throw std::out_of_range("Cannot extract from an empty heap.");
+
         Node min = heap[0];
+
         heap[0] = heap.back();
         heap.pop_back();
 
@@ -94,15 +124,16 @@ struct MinHeap {
         return min;
     }
 
-    // Displays all nodes that are in the heap.
+    // Prints the internal heap array, mainly for debugging.
     void printHeap() const
     {
         std::cout << "{";
-        for (size_t i = 0; i < heap.size(); i++) {
-            std::cout << (i == 0 ? "" : ", ");
+        for (std::size_t i = 0; i < heap.size(); i++) {
+            if (i > 0)
+                std::cout << ", ";
 
             std::cout << "{" << heap[i].distance << ", " << heap[i].vertex << "}";
         }
-        std::cout << "}" << heap.size() << std::endl << std::endl;
+        std::cout << "} (size " << heap.size() << ")" << std::endl;
     }
 };

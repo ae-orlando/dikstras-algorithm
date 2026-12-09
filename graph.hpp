@@ -86,6 +86,9 @@ struct Graph {
 
     int getNumNodes() const { return numNodes; }
 
+    /// Number of undirected edges inserted so far.
+    int getEdgeCount() const { return static_cast<int>(edgeCount); }
+
     const std::vector<Edge> &getNeighbours(char vertex) const
     {
         int index = (vertex - 'A');
@@ -102,6 +105,9 @@ struct Graph {
     {
         for (std::size_t i = 0; i < adj.size(); i++) {
             std::cout << static_cast<char>('A' + i) << ": "; // converts to char.
+
+            if (adj[i].empty())
+                std::cout << "<no edges>";
 
             for (std::size_t j = 0; j < adj[i].size(); j++) {
                 if (j > 0) {
