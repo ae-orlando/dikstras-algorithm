@@ -16,11 +16,13 @@ make
 ## Input:
 
 Here is the structure of the input graph.
+
 ![Input](./assets/dijkstar-input.png)
 
 ## Output:
 
 Here is the output of shortest distances after Dijkstra's Algorithm.
+
 ![Output Illustration](./assets/dijskra-output.png)
 
 
